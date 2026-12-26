@@ -1,0 +1,11 @@
+# The names of these files change with their content.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Search engines should only list jolteditor.com.
+https://:name.:account.workers.dev/*
+  X-Robots-Tag: noindex

@@ -1,0 +1,107 @@
+---
+import { HEIGHT, LINES, PITCH, WIDTH, WORD_HEIGHT, GAP } from '../../data/bolt';
+import { FEATURES } from '../../data/features';
+
+// Each line of the logo names a feature, on the longer of its two words.
+const lines = LINES.map((line, i) => ({
+  ...line,
+  feature: FEATURES[i],
+  named: line.words[0].width > line.words[1].width ? 0 : 1,
+}));
+const unit = (value: number) => `calc(var(--u) * ${+value.toFixed(2)})`;
+const size = {
+  '--width': unit(WIDTH),
+  '--height': unit(HEIGHT),
+  '--word': unit(WORD_HEIGHT),
+  '--gap': unit(GAP),
+};
+---
+
+<nav class="bolt" aria-label="Features" style={size}>
+  {
+    lines.map(({ left, words, feature, named }, i) => (
+      <a href={`#${feature.id}`} data-feature={i} style={`--i: ${i}; left: ${unit(left)}; top: ${unit(i * PITCH)}`}>
+        {words.map((word, j) => (
+          <span class:list={['word', word.color]} style={`width: ${unit(word.width)}`}>
+            {j === named && <b>{feature.name}</b>}
+          </span>
+        ))}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .bolt {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    width: var(--width);
+    height: var(--height);
+    transform: translate(
+        calc(var(--x0) + (var(--x1) - var(--x0)) * var(--moved)),
+        calc(var(--y0) + (var(--y1) - var(--y0)) * var(--moved))
+      )
+      scale(calc(var(--s0) + (var(--s1) - var(--s0)) * var(--moved)));
+    transform-origin: 0 0;
+  }
+
+  /* Lit in the opening. As the menu, up to the feature that shows. */
+  a {
+    --lit: max(1 - var(--h) * 1.6, min(1, max(0, var(--pos) - var(--i) + 1)));
+    position: absolute;
+    display: flex;
+    gap: var(--gap);
+    height: var(--word);
+    border-radius: 999px;
+    font-size: calc(var(--u) * 2.15);
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .word {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--on) calc(var(--lit) * 100%), var(--unlit));
+    transition: box-shadow 0.15s;
+  }
+
+  .white {
+    --on: var(--white);
+  }
+
+  .yellow {
+    --on: var(--yellow);
+  }
+
+  b {
+    color: color-mix(in srgb, var(--black) calc(var(--lit) * 100%), var(--muted));
+    font-weight: 800;
+    opacity: clamp(0, (var(--h) - 0.55) * 3, 1);
+  }
+
+  a:hover .word:has(b) {
+    box-shadow:
+      0 0 0 3px var(--black),
+      0 0 0 6px var(--white);
+  }
+
+  a[aria-current] .word:has(b) {
+    box-shadow:
+      0 0 0 3px var(--black),
+      0 0 0 6px var(--yellow);
+  }
+
+  @media (max-width: 760px) {
+    b {
+      font-size: 0;
+    }
+
+    a[aria-current] .word:has(b) {
+      box-shadow: none;
+    }
+  }
+</style>

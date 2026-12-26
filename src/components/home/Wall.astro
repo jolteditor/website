@@ -1,0 +1,121 @@
+---
+import { GAP, LINES, PITCH, WORD_HEIGHT } from '../../data/bolt';
+
+// Lines of code behind the bolt: words of random lengths, the same ones in every build.
+const WIDTH = 256;
+const BOLT = 110;
+const ABOVE = 2;
+const BELOW = 3;
+const HEIGHT = +((ABOVE + LINES.length + BELOW) * PITCH - (PITCH - WORD_HEIGHT)).toFixed(1);
+const LENGTHS = [5.6, 6, 8, 11, 11, 14, 18, 22];
+const SHADES = ['#1d2027', '#1d2027', '#22262e', '#292e37'];
+
+let seed = 8;
+/** Mulberry32. */
+function random() {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+}
+const pick = <T,>(values: T[]) => values[Math.floor(random() * values.length)];
+
+function words(from: number, to: number) {
+  const result = [];
+  const direction = Math.sign(to - from);
+  for (let x = from; ; ) {
+    const width = pick(LENGTHS);
+    if (Math.abs(to - x) < width) return result;
+    result.push({ x: +(direction > 0 ? x : x - width).toFixed(1), width, shade: pick(SHADES) });
+    x += direction * (width + GAP);
+  }
+}
+
+const lines = Array.from({ length: ABOVE + LINES.length + BELOW }, (_, i) => {
+  const line = LINES[i - ABOVE];
+  const left = line ? BOLT + line.left - GAP : BOLT + pick([10, 14, 20, 24]);
+  const right = line ? BOLT + line.left + line.width + GAP : left + GAP;
+  // How far each side slides away when the bolt leaves.
+  const slide = () => pick([40, 60, 75, 95, 120]);
+  return {
+    y: +(i * PITCH).toFixed(1),
+    sides: [
+      { slide: -slide(), words: words(left, pick([0, 4, 10])) },
+      { slide: slide(), words: words(right, WIDTH - pick([0, 6, 14])) },
+    ],
+  };
+});
+---
+
+<div class="wall" aria-hidden="true">
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={`--columns: ${WIDTH}; --rows: ${HEIGHT}; --above: ${ABOVE * PITCH}`}>
+    {
+      lines.map(({ y, sides }, i) => (
+        <g class="line" style={`--i: ${i}`}>
+          {sides.map((side) => (
+            <g class="side" style={`--slide: ${side.slide}`}>
+              {side.words.map(({ x, width, shade }) => (
+                <rect x={x} y={y} width={width} height={WORD_HEIGHT} rx={WORD_HEIGHT / 2} fill={shade} />
+              ))}
+            </g>
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .wall {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(var(--y0) + var(--w) * 48),
+      transparent calc(var(--y0) + var(--w) * 62)
+    );
+    opacity: calc(1 - var(--h) * 1.15);
+    pointer-events: none;
+  }
+
+  svg {
+    position: absolute;
+    top: calc(var(--y0) - var(--w) * var(--above));
+    left: calc(50cqw - var(--w) * var(--columns) / 2);
+    display: block;
+    width: calc(var(--w) * var(--columns));
+    height: calc(var(--w) * var(--rows));
+  }
+
+  .side {
+    transform: translateX(calc(var(--h) * var(--slide) * 1px));
+  }
+
+  rect {
+    pointer-events: auto;
+    transition: fill 0.9s;
+  }
+
+  rect:hover {
+    fill: var(--yellow);
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .line {
+      animation: type 0.55s steps(14) both;
+      animation-delay: calc(var(--i) * 70ms);
+    }
+  }
+
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+</style>

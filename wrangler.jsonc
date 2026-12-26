@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The address before the domain is connected: website.<account>.workers.dev
+  "name": "website",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  // Only files, no code runs on the server.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

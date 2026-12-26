@@ -1,0 +1,72 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  wide: ImageMetadata;
+  phone: ImageMetadata;
+  alt: string;
+}
+
+const { wide, phone, alt } = Astro.props;
+const PHONE = '(max-width: 760px)';
+
+const sources = await Promise.all(
+  (['avif', 'webp'] as const).flatMap((format) =>
+    [
+      { src: phone, media: PHONE, widths: [480, 720, phone.width], sizes: 'calc(100vw - 48px)' },
+      { src: wide, media: undefined, widths: [800, 1200, 1600, wide.width], sizes: 'min(60vw, 840px)' },
+    ].map(async ({ src, media, widths, sizes }) => {
+      const fitting = [...new Set(widths.filter((width) => width <= src.width))];
+      const image = await getImage({ src, format, quality: format === 'avif' ? 65 : 85, widths: fitting });
+      return { media, sizes, srcset: image.srcSet.attribute, type: `image/${format}`, width: src.width, height: src.height };
+    }),
+  ),
+);
+const fallback = await getImage({ src: wide, format: 'webp', width: 1200 });
+---
+
+<picture>
+  {sources.map((source) => <source {...source} />)}
+  <img src={fallback.src} width={wide.width} height={wide.height} {alt} loading="lazy" decoding="async" />
+</picture>
+
+<style>
+  picture {
+    display: block;
+    width: min(100%, calc((var(--vh) - 330px) * 1.6));
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--edge);
+  }
+
+  @media (max-width: 760px) {
+    picture {
+      width: 100%;
+    }
+
+    /* What doesn't fit is cut off at the bottom. */
+    img {
+      max-height: calc(var(--vh) - 350px);
+      object-fit: cover;
+      object-position: top left;
+    }
+  }
+
+  @media (max-height: 560px) and (min-width: 600px) {
+    picture {
+      width: min(100%, calc((var(--vh) - 90px) * 1.6));
+    }
+
+    img {
+      max-height: calc(var(--vh) - 172px);
+      object-fit: cover;
+      object-position: top left;
+    }
+  }
+</style>

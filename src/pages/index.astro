@@ -1,0 +1,15 @@
+---
+import Download from '../components/Download.astro';
+import Tour from '../components/home/Tour.astro';
+import { DESCRIPTION, TITLE } from '../data/site';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Jolt, a code editor for macOS, Windows and Linux" topBar={false}>
+  <Tour>
+    <h1>{TITLE}</h1>
+    <p>{DESCRIPTION}</p>
+    <a class="button" href="#download">Download</a>
+  </Tour>
+  <Download />
+</Layout>

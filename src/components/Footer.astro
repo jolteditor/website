@@ -1,0 +1,31 @@
+---
+import { REPOSITORY } from '../data/site';
+---
+
+<footer class="wrap">
+  <span>Apache License 2.0. Not affiliated with or endorsed by JetBrains.</span>
+  <a href={REPOSITORY}>GitHub</a>
+  <a href={`${REPOSITORY}/blob/master/LICENSE`}>License</a>
+  <a href={`${REPOSITORY}/blob/master/CONTRIBUTING.md`}>Contributing</a>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    padding-top: 28px;
+    padding-bottom: 44px;
+    font-size: 16px;
+  }
+
+  span {
+    flex: 1 1 420px;
+  }
+
+  @media (max-width: 760px) {
+    span {
+      flex-basis: 100%;
+    }
+  }
+</style>
