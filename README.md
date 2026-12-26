@@ -27,6 +27,8 @@ Node 22.23 or later is needed.
 | `screenshots` | Pictures of Jolt's whole window, 1440 by 900 points at twice the size |
 | `public` | Files that are served as they are |
 
+The logo, the icon and the colors come from [jolteditor/brand](https://github.com/jolteditor/brand). Change them there first.
+
 **A new page** is an `.astro` file in `src/pages` that puts its content in `Layout`, as `404.astro` does. Its links to parts
 of the homepage are written as `/#download`.
 
