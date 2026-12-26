@@ -28,7 +28,16 @@ const fallback = await getImage({ src: wide, format: 'webp', width: 1200 });
 
 <picture>
   {sources.map((source) => <source {...source} />)}
-  <img src={fallback.src} width={wide.width} height={wide.height} {alt} loading="lazy" decoding="async" />
+  {/* Loaded after the rest but before it shows, so that no empty frame appears while scrolling. */}
+  <img
+    src={fallback.src}
+    width={wide.width}
+    height={wide.height}
+    {alt}
+    loading="eager"
+    fetchpriority="low"
+    decoding="sync"
+  />
 </picture>
 
 <style>
