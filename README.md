@@ -41,8 +41,8 @@ changes there on short and narrow windows, on a phone on its side, with reduced 
 `wrangler.jsonc` has the settings for Cloudflare. Once the repository is connected to a Worker named `website`, Cloudflare
 builds each push with `npm run build` and deploys `master` with `npx wrangler deploy`.
 
-`updates.jolteditor.com`, which has the update feeds and the install scripts, is a separate site. Its files are in Jolt's
-repository.
+`updates.jolteditor.com`, which has the update feeds and the install scripts, is a separate site with a
+repository of its own, [jolteditor/updates](https://github.com/jolteditor/updates).
 
 ## License
 
