@@ -27,7 +27,7 @@ export const SYSTEMS: System[] = [
     file: '.exe',
     installer: RELEASES,
     command: 'irm https://updates.jolteditor.com/install.ps1 | iex',
-    note: 'For 64-bit Windows 10 or later. If SmartScreen shows a warning, choose “More info”, then “Run anyway”.',
+    note: 'For 64-bit Windows 10 or later, on x64 or ARM. If SmartScreen shows a warning, choose “More info”, then “Run anyway”.',
   },
   {
     id: 'linux',
@@ -35,6 +35,6 @@ export const SYSTEMS: System[] = [
     file: '.tar.gz',
     installer: RELEASES,
     command: SCRIPT,
-    note: 'For x86-64, with glibc 2.35 or later.',
+    note: 'For x86-64 and ARM64, with glibc 2.35 or later.',
   },
 ];
