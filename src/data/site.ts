@@ -1,5 +1,4 @@
 export const REPOSITORY = 'https://github.com/jolteditor/jolt';
-export const RELEASES = `${REPOSITORY}/releases`;
 
 export const TITLE = 'A code editor for macOS, Windows and Linux';
 export const DESCRIPTION =

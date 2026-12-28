@@ -1,0 +1,195 @@
+---
+import type { Channel, System } from '../../data/downloads';
+import Command from './Command.astro';
+
+interface Props {
+  channel: Channel;
+  system: System;
+}
+
+const { channel, system } = Astro.props;
+const files = system.ways.flatMap((way) => way.files ?? way.table?.flatMap((row) => row.files) ?? []);
+---
+
+<!-- The links lead to the release, until the page's script knows the newest files. -->
+<section id={system.id} data-system={system.id}>
+  <h2>{system.name}</h2>
+  <p class="needs">{system.needs}</p>
+  {
+    system.ways.map((way) => (
+      <div class="way">
+        <div class="name">
+          <h3>{way.name}</h3>
+          <p>{way.updates}</p>
+        </div>
+        <div class="how">
+          {way.files && (
+            <div class="files">
+              {way.files.map((file, i) => (
+                <a class:list={['button', { other: i > 0 }]} href={channel.releases} data-download={file.name}>
+                  {file.label}
+                </a>
+              ))}
+            </div>
+          )}
+          {way.command && <Command text={way.command} />}
+          {way.table && (
+            <dl>
+              {way.table.map((row) => (
+                <div>
+                  <dt>{row.system}</dt>
+                  <dd>
+                    {row.files.map((file) => (
+                      <a href={channel.releases} data-download={file.name}>
+                        {file.label}
+                      </a>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {way.notes?.map((note) => <p class="note">{note}</p>)}
+        </div>
+      </div>
+    ))
+  }
+  <!-- Filled in and shown by the page's script. -->
+  <div class="way" data-sums hidden>
+    <div class="name">
+      <h3>SHA-256</h3>
+    </div>
+    <dl class="sums">
+      {
+        files.map(({ name }) => (
+          <div data-file={name}>
+            <dt>{name}</dt>
+            <dd />
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  section {
+    scroll-margin-top: 24px;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+    font-size: 34px;
+  }
+
+  .needs {
+    padding-bottom: 26px;
+  }
+
+  .way {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 14px 32px;
+    padding: 28px 0;
+    border-top: 1px solid var(--edge);
+  }
+
+  h3 {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .name p,
+  .note {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .how {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .note {
+    max-width: 720px;
+  }
+
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .button {
+    font-weight: 800;
+  }
+
+  .other:not(:hover) {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--white);
+    color: var(--white);
+  }
+
+  dl {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+  }
+
+  dt {
+    width: 110px;
+  }
+
+  dd {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+  }
+
+  .sums {
+    font-size: 15px;
+  }
+
+  .sums dt {
+    width: 210px;
+  }
+
+  .sums dd {
+    min-width: 0;
+    color: var(--muted);
+    font: 500 14px/1.7 var(--font-code);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 760px) {
+    .sums div {
+      display: block;
+    }
+
+    .way {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 24px 0;
+    }
+
+    .name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 16px;
+    }
+
+    dt {
+      width: 84px;
+    }
+  }
+</style>

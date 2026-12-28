@@ -1,0 +1,42 @@
+---
+/** For phones, where Jolt can't be installed. */
+---
+
+<div class="send needs-script">
+  <p>Jolt is a desktop app. Send this page to your computer to install it.</p>
+  <button type="button" data-share aria-live="polite">Share link</button>
+</div>
+
+<script>
+  import { copy } from '../scripts/copy';
+
+  for (const share of document.querySelectorAll<HTMLButtonElement>('[data-share]')) {
+    share.addEventListener('click', () => {
+      const url = `${location.origin}/download`;
+      // It fails when the visitor closes the list of apps.
+      if (navigator.share) navigator.share({ title: 'Download Jolt', url }).catch(() => {});
+      else copy(share, url, 'Link copied');
+    });
+  }
+</script>
+
+<style>
+  .send {
+    display: none;
+  }
+
+  button {
+    margin-top: 14px;
+    padding: 13px 22px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 2px currentColor;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  @media (max-width: 760px) {
+    .send {
+      display: block;
+    }
+  }
+</style>

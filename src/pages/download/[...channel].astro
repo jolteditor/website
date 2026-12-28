@@ -1,0 +1,292 @@
+---
+import CanaryIcon from '../../assets/icons/jolt-canary.svg';
+import StableIcon from '../../assets/icons/jolt.svg';
+import ShareLink from '../../components/ShareLink.astro';
+import Ways from '../../components/download/Ways.astro';
+import { CANARY, type Channel, CHANNELS, RECOMMEND_CANARY } from '../../data/downloads';
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  return CHANNELS.map((channel) => ({
+    params: { channel: channel.address.split('/')[2] },
+    props: { channel },
+  }));
+}
+
+interface Props {
+  channel: Channel;
+}
+
+const { channel } = Astro.props;
+const icons = { stable: StableIcon, canary: CanaryIcon };
+---
+
+<Layout title={`Download ${channel.name}`} description={channel.text}>
+  <div class="wrap page">
+    <h1>Download Jolt</h1>
+    <nav class="channels" aria-label="Version">
+      {
+        CHANNELS.map((other) => {
+          const Icon = icons[other.id];
+          return (
+            <a href={other.address} data-channel aria-current={other === channel ? 'page' : undefined}>
+              <Icon width={64} height={64} aria-hidden="true" />
+              <span>
+                <strong>{other.name}</strong>
+                {other.text}
+                <small class="needs-script" data-version={other.id}>
+                  <b /> <time />
+                </small>
+              </span>
+            </a>
+          );
+        })
+      }
+    </nav>
+    {
+      RECOMMEND_CANARY && channel !== CANARY && (
+        <p class="recommend">
+          We recommend{' '}
+          <a href={CANARY.address} data-channel>
+            Jolt Canary
+          </a>{' '}
+          at the moment, as Jolt is in early development.
+        </p>
+      )
+    }
+
+    <ShareLink />
+
+    <nav class="systems needs-script" aria-label="System">
+      {channel.systems.map((system) => <a href={`#${system.id}`}>{system.name}</a>)}
+    </nav>
+    <div class="ways" data-ways={channel.id}>
+      {channel.systems.map((system) => <Ways channel={channel} system={system} />)}
+    </div>
+
+    <p class="more">
+      <a href={channel.releases}>Releases on GitHub</a>
+    </p>
+  </div>
+</Layout>
+
+<!-- Runs before the page shows, so that it doesn't start with another system. -->
+<script is:inline>
+  {
+    const links = [...document.querySelectorAll('.systems a')];
+    const systems = document.querySelectorAll('[data-system]');
+    const pick = (id) => {
+      if (!links.some((link) => link.hash === '#' + id)) return;
+      for (const link of links) {
+        if (link.hash === '#' + id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      for (const system of systems) system.hidden = system.dataset.system !== id;
+      // The other version's page opens with the same system.
+      for (const link of document.querySelectorAll('[data-channel]')) link.hash = id;
+    };
+    document.querySelector('.ways').classList.add('one');
+    pick(/Windows/.test(navigator.userAgent) ? 'windows' : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? 'linux' : 'macos');
+    pick(location.hash.slice(1));
+    addEventListener('hashchange', () => pick(location.hash.slice(1)));
+    for (const link of links) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        history.replaceState(null, '', link.hash);
+        pick(link.hash.slice(1));
+      });
+    }
+  }
+</script>
+
+<script>
+  import { FIRST_VERSION } from '../../data/downloads';
+  import type { Releases } from '../../worker';
+
+  const lines = document.querySelectorAll<HTMLElement>('[data-version]');
+  try {
+    const response = await fetch('/files/releases.json');
+    if (!response.ok) throw new Error(`${response.status}`);
+    const releases: Releases = await response.json();
+    for (const line of lines) {
+      const release = releases[line.dataset.version as keyof Releases];
+      line.querySelector('b')!.textContent = release?.version ?? FIRST_VERSION;
+      const time = line.querySelector('time')!;
+      time.textContent = 'Coming soon';
+      if (!release) continue;
+      time.dateTime = release.date;
+      time.textContent = new Date(release.date).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+    }
+    const ways = document.querySelector<HTMLElement>('[data-ways]')!;
+    const files = releases[ways.dataset.ways as keyof Releases]?.files;
+    if (files) {
+      for (const link of ways.querySelectorAll<HTMLAnchorElement>('[data-download]')) {
+        link.href = files[link.dataset.download as keyof typeof files].address;
+      }
+      for (const row of ways.querySelectorAll<HTMLElement>('[data-file]')) {
+        const { sha256 } = files[row.dataset.file as keyof typeof files];
+        row.hidden = !sha256;
+        row.querySelector('dd')!.textContent = sha256 ?? '';
+        if (sha256) row.closest<HTMLElement>('[data-sums]')!.hidden = false;
+      }
+    }
+  } catch {
+    // The page works without it: the links lead to the releases on GitHub.
+    for (const line of lines) line.hidden = true;
+  }
+</script>
+
+<style>
+  .page {
+    padding-top: 56px;
+    padding-bottom: 72px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 4.4vw, 56px);
+  }
+
+  .channels :global(svg) {
+    flex: none;
+  }
+
+  .channels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .channels a {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 22px 26px;
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--white);
+    font-size: 16.5px;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .channels a:hover {
+    box-shadow: inset 0 0 0 2px var(--edge);
+  }
+
+  .channels a[aria-current] {
+    box-shadow: inset 0 0 0 3px var(--yellow);
+  }
+
+  strong {
+    display: block;
+    font-size: 23px;
+    font-weight: 900;
+  }
+
+  /* One line high from the start, so that nothing moves when the version is there. */
+  small {
+    display: block;
+    min-height: 1lh;
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  b {
+    margin-right: 6px;
+    font-weight: 800;
+  }
+
+  time {
+    color: var(--muted);
+  }
+
+  .recommend {
+    margin-top: 16px;
+    padding: 16px 26px;
+    border-radius: 18px;
+    background: var(--yellow);
+    color: var(--black);
+    font-weight: 700;
+  }
+
+  .recommend a {
+    color: inherit;
+    text-decoration-color: currentColor;
+  }
+
+  .systems {
+    display: flex;
+    gap: 8px;
+    margin: 44px 0 26px;
+  }
+
+  .systems a {
+    padding: 12px 26px;
+    border-radius: 12px;
+    background: var(--surface);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .systems a[aria-current] {
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  /* The name of the system is on its button already. */
+  .one :global(h2) {
+    display: none;
+  }
+
+  .ways:not(.one) {
+    display: grid;
+    gap: 56px;
+    margin-top: 48px;
+  }
+
+  .more {
+    padding-top: 28px;
+    border-top: 1px solid var(--edge);
+  }
+
+  @media (max-width: 760px) {
+    .page {
+      padding-top: 28px;
+      padding-bottom: 40px;
+    }
+
+    .channels {
+      grid-template-columns: 1fr;
+      margin-top: 24px;
+    }
+
+    .channels a {
+      gap: 16px;
+      padding: 16px 18px;
+    }
+
+    .channels :global(svg) {
+      width: 48px;
+      height: 48px;
+    }
+
+    .recommend {
+      padding: 14px 18px;
+    }
+
+    .page > :global(.send) {
+      margin-top: 28px;
+    }
+
+    .systems {
+      margin: 32px 0 22px;
+    }
+
+    .systems a {
+      flex: 1;
+      padding: 12px 4px;
+      text-align: center;
+    }
+  }
+</style>

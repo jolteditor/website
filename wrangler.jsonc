@@ -4,9 +4,12 @@
   "name": "website",
   "compatibility_date": "2026-12-26",
   "workers_dev": true,
-  // Only files, no code runs on the server.
+  // Only runs for this one address.
+  "main": "src/worker.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/files/releases.json"],
     "not_found_handling": "404-page"
   }
 }

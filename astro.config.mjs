@@ -11,6 +11,9 @@ const font = (name, cssVariable, file, weight, fallbacks) => ({
 
 export default defineConfig({
   site: 'https://jolteditor.com',
+  // Without a slash at the end of an address.
+  trailingSlash: 'never',
+  build: { format: 'file' },
   fonts: [
     font('Nunito', '--font-text', '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2', '200 1000', [
       'system-ui',

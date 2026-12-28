@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { title, description = DESCRIPTION, topBar = true } = Astro.props;
-const address = new URL(Astro.url.pathname, Astro.site);
+const address = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
 const picture = new URL('/social.png', Astro.site);
 ---
 
