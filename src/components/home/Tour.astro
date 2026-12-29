@@ -51,6 +51,7 @@ import Wall from './Wall.astro';
 
     .deck {
       position: static !important;
+      pointer-events: auto !important;
       max-width: 1000px;
       margin: 0 auto;
       padding: 0 24px 48px;
@@ -173,6 +174,11 @@ import Wall from './Wall.astro';
     right: var(--left);
     bottom: 20px;
     left: calc(var(--left) + var(--u) * 36 + 76px);
+  }
+
+  /* In the opening, the features are invisible but lie over the wall of code, which reacts to the mouse. */
+  .stage:not(.menu) .deck {
+    pointer-events: none;
   }
 
   /* The features' names at the bottom of a phone, beside the small bolt. */
