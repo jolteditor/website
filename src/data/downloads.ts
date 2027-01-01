@@ -96,7 +96,7 @@ function channel(id: Channel['id']): Channel {
             short: 'Homebrew',
             updates: ITSELF,
             command: `brew install --cask jolteditor/tap/${app}`,
-            notes: ['macOS shows the same warning the first time.'],
+            notes: ['The cask removes quarantine from the app, skipping Gatekeeper’s first-launch check.'],
           },
           {
             name: 'Script',
