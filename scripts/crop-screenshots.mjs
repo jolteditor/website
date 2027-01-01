@@ -1,26 +1,16 @@
-// Cuts the pictures on the site out of the screenshots in `screenshots`: `npm run screenshots`.
-// The screenshots show a window of 1440 by 900 points, and the parts are in points as well.
+// Run npm run screenshots after capturing the 1280 × 800 Jolt workspace.
+// The window and the display can both be scaled. Coordinates here are in workspace units.
+import { copyFile } from 'node:fs/promises';
 import sharp from 'sharp';
+import crops from '../src/data/crops.json' with { type: 'json' };
 
-const WINDOW = 1440;
-const PARTS = [
-  { from: 'editor', to: 'editor' },
-  { from: 'search', to: 'search' },
-  { from: 'git', to: 'git' },
-  // Close enough to read the changed line.
-  { from: 'agents', to: 'agents', part: [41, 43, 960, 600] },
-  { from: 'editor', to: 'editor-phone', part: [427, 44, 453, 600] },
-  { from: 'agents', to: 'agents-phone', part: [460, 293, 480, 573] },
-  { from: 'search', to: 'search-phone', part: [371, 131, 480, 599] },
-  { from: 'git', to: 'git-phone', part: [493, 612, 453, 256] },
-];
-
-for (const { from, to, part } of PARTS) {
-  const image = sharp(`screenshots/${from}.png`);
-  if (part) {
-    const scale = (await image.metadata()).width / WINDOW;
-    const [left, top, width, height] = part.map((value) => Math.round(value * scale));
-    image.extract({ left, top, width, height });
-  }
-  await image.png({ compressionLevel: 9 }).toFile(`src/assets/screenshots/${to}.png`);
+for (const [feature, crop] of Object.entries(crops)) {
+  const input = `screenshots/${feature}.png`;
+  const output = `src/assets/screenshots/${feature}`;
+  const image = sharp(input);
+  const { width, height } = await image.metadata();
+  if (width * 5 !== height * 8) throw new Error(`${input} needs a 16:10 window`);
+  await copyFile(input, `${output}.png`);
+  const [left, top, w, h] = crop.map((value) => Math.round((value * width) / 1280));
+  await image.extract({ left, top, width: w, height: h }).png({ compressionLevel: 9 }).toFile(`${output}-phone.png`);
 }

@@ -1,6 +1,6 @@
 export const REPOSITORY = 'https://github.com/jolteditor/jolt';
 
-export const TITLE = 'A code editor for macOS, Windows and Linux';
+export const TITLE = 'A familiar editor. Rebuilt in Rust.';
 export const DESCRIPTION =
-  'Jolt is a port of the open-source IntelliJ Platform to Rust, with the same layout and shortcuts. ' +
-  'It is free and open source, and in early development.';
+  'Jolt is a free, open-source code editor for macOS, Windows and Linux. ' +
+  'It ports the layout, shortcuts and editing workflow of the IntelliJ Platform to Rust.';

@@ -26,6 +26,13 @@ import Wall from './Wall.astro';
   </div>
 </div>
 
+<dialog aria-label="Expanded Jolt screenshot">
+  <form method="dialog">
+    <button aria-label="Close screenshot" autofocus>×</button>
+  </form>
+  <div class="viewport"><img alt="" /></div>
+</dialog>
+
 <!-- Without scripts, everything is on one long page. -->
 <noscript>
   <style is:inline>
@@ -70,10 +77,82 @@ import Wall from './Wall.astro';
 <script>
   import { startTour } from './tour';
 
-  startTour(document.querySelector<HTMLElement>('.tour')!);
+  const tour = document.querySelector<HTMLElement>('.tour')!;
+  startTour(tour);
+
+  const viewer = document.querySelector<HTMLDialogElement>('.tour + dialog')!;
+  const viewport = viewer.querySelector<HTMLElement>('.viewport')!;
+  const image = viewport.querySelector('img')!;
+  for (const link of tour.querySelectorAll<HTMLAnchorElement>('.screenshot')) {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      image.alt = link.querySelector('img')!.alt;
+      // On a phone, start at the same part of the window as the preview.
+      image.onload = () => {
+        viewport.scrollLeft = image.width * Number(link.dataset.center) - viewport.clientWidth / 2;
+      };
+      image.src = link.href;
+      viewer.showModal();
+    });
+  }
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer) viewer.close();
+  });
 </script>
 
 <style>
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
+  dialog {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    max-width: 96vw;
+    max-height: 96dvh;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 86%);
+  }
+
+  .viewport {
+    max-width: 96vw;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  dialog img {
+    display: block;
+    max-width: 96vw;
+    max-height: calc(96dvh - 52px);
+    border-radius: 10px;
+  }
+
+  /* On a phone, let the reader pan across the full window at a readable scale. */
+  @media (max-width: 760px) and (orientation: portrait) {
+    dialog img {
+      width: 1100px;
+      max-width: calc((96dvh - 52px) * 1.6);
+      height: auto;
+    }
+  }
+
+  dialog button {
+    display: block;
+    margin: 0 0 8px auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--edge);
+    background: var(--surface);
+    color: var(--white);
+    font-size: 28px;
+    cursor: pointer;
+  }
+
   .tour {
     --h: 0;
     --pos: 0;
@@ -225,7 +304,7 @@ import Wall from './Wall.astro';
     outline-color: var(--white);
   }
 
-  @media (max-height: 740px) and (min-width: 761px) {
+  @media (max-height: 810px) and (min-width: 761px) {
     .stage {
       --s0: 0.68;
     }
@@ -290,6 +369,7 @@ import Wall from './Wall.astro';
     }
 
     .intro {
+      top: calc(var(--y0) + var(--w) * 56 + 12px);
       gap: 10px;
     }
 

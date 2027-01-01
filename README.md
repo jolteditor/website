@@ -25,8 +25,12 @@ Node 22.23 or later is needed.
 | `src/components` | Parts of pages. Those of the homepage's scrolling part are in `home` |
 | `src/data` | The texts about features, the downloads, the links and the shape of the bolt |
 | `src/styles` | Colors, text and buttons |
-| `screenshots` | Pictures of Jolt's whole window, 1440 by 900 points at twice the size |
+| `screenshots` | Pictures of Jolt's whole window, 1280 by 800 workspace units in dark mode at Retina resolution |
 | `public` | Files that are served as they are |
+
+Capture each window in dark mode with the macOS window controls and the project sidebar showing names or icons.
+The phone previews use `[left, top, width, height]` in `src/data/crops.json`, measured in the 1280 by 800 workspace.
+Run `npm run screenshots` after changing a capture or crop. The enlarged view opens at the center of the preview on phones.
 
 The logo, the icon and the colors come from [jolteditor/brand](https://github.com/jolteditor/brand). Change them there first.
 

@@ -16,7 +16,8 @@ export function startTour(tour: HTMLElement) {
   const bolt = tour.querySelector<HTMLElement>('.bolt')!;
   const bar = tour.querySelector<HTMLElement>('.bar')!;
   const links = [...tour.querySelectorAll<HTMLAnchorElement>('[data-feature]')];
-  const features = bar.children.length;
+  const sections = [...tour.querySelectorAll<HTMLElement>('.deck > section')];
+  const features = sections.length;
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 760px)');
@@ -70,6 +71,10 @@ export function startTour(tour: HTMLElement) {
     if (state === shown) return;
     shown = state;
     stage.classList.toggle('menu', menu);
+    // The panels overlap. Only the visible one should allow selection, clicks and focus.
+    sections.forEach((section, index) => {
+      section.inert = !menu || index !== current;
+    });
     // Its lines are links only while it is the menu. A phone has the names in the bar instead.
     bolt.inert = !menu || phone.matches;
     for (const link of links) {

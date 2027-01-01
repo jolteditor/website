@@ -5,11 +5,13 @@ import { getImage } from 'astro:assets';
 interface Props {
   wide: ImageMetadata;
   phone: ImageMetadata;
+  crop: number[];
   alt: string;
 }
 
-const { wide, phone, alt } = Astro.props;
-const PHONE = '(max-width: 760px)';
+const { wide, phone, alt, crop } = Astro.props;
+const center = (crop[0] + crop[2] / 2) / 1280;
+const PHONE = '(max-width: 760px) and (orientation: portrait)';
 
 const sources = await Promise.all(
   (['avif', 'webp'] as const).flatMap((format) =>
@@ -23,59 +25,62 @@ const sources = await Promise.all(
     }),
   ),
 );
+const full = await getImage({ src: wide, format: 'webp', width: wide.width, quality: 92 });
 const fallback = await getImage({ src: wide, format: 'webp', width: 1200 });
 ---
 
-<picture>
-  {sources.map((source) => <source {...source} />)}
-  {/* Loaded after the rest but before it shows, so that no empty frame appears while scrolling. */}
-  <img
-    src={fallback.src}
-    width={wide.width}
-    height={wide.height}
-    {alt}
-    loading="eager"
-    fetchpriority="low"
-    decoding="sync"
-  />
-</picture>
+<a class="screenshot" href={full.src} data-center={center} aria-label={`Enlarge screenshot of ${alt}`}>
+  <picture>
+    {sources.map((source) => <source {...source} />)}
+    <img
+      src={fallback.src}
+      width={wide.width}
+      height={wide.height}
+      {alt}
+      loading="eager"
+      fetchpriority="low"
+      decoding="sync"
+    />
+  </picture>
+</a>
 
 <style>
-  picture {
+  a {
     display: block;
-    width: min(100%, calc((var(--vh) - 330px) * 1.6));
+    width: min(100%, calc((var(--vh) - 310px) * 1.6));
+    min-height: 0;
+    border-radius: 12px;
+    cursor: zoom-in;
+  }
+
+  picture {
+    display: contents;
   }
 
   img {
     display: block;
-    width: 100%;
+    width: auto;
     height: auto;
+    max-width: 100%;
+    max-height: 100%;
     border-radius: 12px;
     box-shadow: 0 0 0 1px var(--edge);
   }
 
-  @media (max-width: 760px) {
-    picture {
-      width: 100%;
-    }
+  a:hover img,
+  a:focus-visible img {
+    box-shadow: 0 0 0 2px var(--yellow);
+  }
 
-    /* What doesn't fit is cut off at the bottom. */
-    img {
-      max-height: calc(var(--vh) - 350px);
-      object-fit: cover;
-      object-position: top left;
+  @media (max-width: 760px) {
+    a {
+      width: 100%;
     }
   }
 
   @media (max-height: 560px) and (min-width: 600px) {
-    picture {
-      width: min(100%, calc((var(--vh) - 90px) * 1.6));
-    }
-
-    img {
-      max-height: calc(var(--vh) - 172px);
-      object-fit: cover;
-      object-position: top left;
+    a {
+      width: min(100%, calc((var(--vh) - 162px) * 1.6));
     }
   }
 </style>
