@@ -60,20 +60,20 @@ export type FileName = (typeof FILES)[number];
 const SCRIPTS = 'https://updates.jolteditor.com';
 const PACKAGES = 'https://packages.jolteditor.com';
 const ITSELF = 'Updates automatically';
+const MACOS_NO_WARNING = 'Opens without the macOS warning.';
 
 function channel(id: Channel['id']): Channel {
   const canary = id === 'canary';
+  const name = canary ? 'Jolt Canary' : 'Jolt';
   const app = canary ? 'jolt-canary' : 'jolt';
   const file = (label: string, name: FileName): File => ({ label, name });
   const files = (machine: 'x86_64' | 'aarch64') =>
     (['deb', 'rpm', 'tar.gz'] as const).map((kind) => file(`.${kind}`, `linux-${machine}.${kind}`));
   const script = `curl -fsSL ${SCRIPTS}/install.sh | ${canary ? 'JOLT_CHANNEL=canary ' : ''}sh`;
-  const approve =
-    'macOS shows a warning the first time, because Jolt isn’t notarized by Apple. To allow it, go to System Settings > Privacy & Security and choose Open Anyway.';
 
   return {
     id,
-    name: canary ? 'Jolt Canary' : 'Jolt',
+    name,
     text: canary ? 'Built from the latest changes. Can be installed alongside Jolt.' : 'Stable releases.',
     address: canary ? '/download/canary' : '/download',
     // Canary builds are the project's pre-releases. A text search would also match stable release notes.
@@ -89,21 +89,24 @@ function channel(id: Channel['id']): Channel {
             short: 'installer',
             updates: ITSELF,
             files: [file('Download .dmg', 'macos-aarch64.dmg')],
-            notes: [approve],
+            notes: [
+              `${name} isn’t notarized by Apple. If macOS won’t open it, go to System Settings > Privacy & Security and choose Open Anyway.`,
+              'To skip this step, use Homebrew or the install script below.',
+            ],
           },
           {
             name: 'Homebrew',
             short: 'Homebrew',
             updates: ITSELF,
             command: `brew install --cask jolteditor/tap/${app}`,
-            notes: ['The cask removes quarantine from the app, skipping Gatekeeper’s first-launch check.'],
+            notes: [MACOS_NO_WARNING],
           },
           {
             name: 'Script',
             short: 'script',
             updates: ITSELF,
             command: script,
-            notes: ['Opens without the macOS warning.'],
+            notes: [MACOS_NO_WARNING],
           },
         ],
       },
