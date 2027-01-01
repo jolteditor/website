@@ -76,7 +76,8 @@ function channel(id: Channel['id']): Channel {
     name: canary ? 'Jolt Canary' : 'Jolt',
     text: canary ? 'Built from the latest changes. Can be installed alongside Jolt.' : 'Stable releases.',
     address: canary ? '/download/canary' : '/download',
-    releases: `${REPOSITORY}/releases${canary ? '/tag/canary' : ''}`,
+    // Canary builds are the project's pre-releases. A text search would also match stable release notes.
+    releases: `${REPOSITORY}/releases?q=${encodeURIComponent(`prerelease:${canary} draft:false`)}`,
     systems: [
       {
         id: 'macos',

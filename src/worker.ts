@@ -19,6 +19,7 @@ export interface Release {
 
 /** What Jolt's updater reads, of which this needs a part. */
 interface Feed {
+  channel: Channel['id'];
   version: string;
   date: string;
   files: Record<string, { url: string; sha256: string }>;
@@ -41,11 +42,16 @@ async function read(address: string): Promise<string | undefined> {
   return text ?? undefined;
 }
 
-async function release(channel: Channel['id'], folder: string): Promise<Release | null> {
-  const [text, list] = await Promise.all([read(`${folder}/${channel}.json`), read(`${folder}/SHA256SUMS`)]);
+async function release(channel: Channel['id'], address: string): Promise<Release | null> {
+  const text = await read(address);
   if (!text) return null;
   const feed: Feed = JSON.parse(JSON.parse(text).feed);
+  if (feed.channel !== channel) throw new Error('Unexpected update channel');
   const updates = Object.values(feed.files);
+  // Fetch checksums from this exact release, even if the feed advances between requests.
+  const folder = new URL('.', updates[0].url).href;
+  if (!folder.startsWith(`${REPOSITORY}/releases/download/`)) throw new Error('Unexpected release URL');
+  const list = await read(`${folder}SHA256SUMS`);
   const sums = new Map(updates.map((file) => [file.url.split('/').pop()!, file.sha256]));
   for (const line of (list ?? '').split('\n')) {
     const match = /^([0-9a-f]{64}) [ *](\S+)$/.exec(line);
@@ -65,8 +71,8 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 });
     try {
       const [stable, canary] = await Promise.all([
-        release('stable', `${REPOSITORY}/releases/latest/download`),
-        release('canary', `${REPOSITORY}/releases/download/canary`),
+        release('stable', `${REPOSITORY}/releases/latest/download/stable.json`),
+        release('canary', 'https://updates.jolteditor.com/canary.json'),
       ]);
       return Response.json({ stable, canary } satisfies Releases, {
         headers: { 'Cache-Control': `public, max-age=${SECONDS}`, 'X-Content-Type-Options': 'nosniff' },

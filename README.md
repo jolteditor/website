@@ -39,8 +39,11 @@ changes there on short and narrow windows, on a phone on its side, with reduced 
 
 **The download page** is at `/download` for the stable version and at `/download/canary`. `src/data/downloads.ts` has the ways
 to install Jolt, and `RECOMMEND_CANARY`, which shows the note on the stable version's page. The page's script reads the
-versions, dates, hashes and the addresses of the files from `/files/releases.json`. Without it, the buttons lead to the
-release on GitHub. `npm run dev` doesn't have that file: use `npm run build` and `npm run preview` to see it.
+versions, dates, hashes and the addresses of the files from `/files/releases.json`. The “Releases on GitHub” link shows
+published releases for the selected channel. Download buttons use that link until the file addresses load or if scripts
+are disabled. The site reads Canary from `updates.jolteditor.com/canary.json` and fetches the checksum list from
+the release named in the feed. Clients get the feed directly from the updates site, independently of this website.
+`npm run dev` doesn't have that file: use `npm run build` and `npm run preview` to see it.
 
 ## Deploying
 
